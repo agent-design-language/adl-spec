@@ -7,34 +7,186 @@
       "title": "Check the links of the specification",
       "url": "https://github.com/agent-design-language/adl-spec/issues/1"
     },
-    "goal": null,
-    "required_outcome": null,
-    "scope": null,
-    "constraints": null,
-    "decisions_for_person": null
+    "goal": "Find broken links in the specification before they are merged",
+    "required_outcome": "A tool names each broken link, and GitHub runs it on every pull request",
+    "scope": {
+      "included": [
+        "Relative Markdown links and links to headings",
+        "The two plain mentions in core-concepts.md",
+        "CI"
+      ],
+      "excluded": [
+        "Links to other sites",
+        "What the specification says"
+      ]
+    },
+    "constraints": [
+      {
+        "text": "Only Python's standard library",
+        "source": "Issue 1"
+      },
+      {
+        "text": "The owner approves every push and the merge",
+        "source": "The owner's plan for this pilot, 2026-12-25"
+      }
+    ],
+    "decisions_for_person": [
+      "Whether to publish the change, and whether to merge it"
+    ]
   },
   "stp": {
-    "deliverables": null,
-    "acceptance_criteria": null,
-    "approach": null,
-    "dependencies": null,
-    "tools_and_permissions": null,
-    "risks": null
+    "deliverables": [
+      "tools/check_links.py",
+      "tools/test_check_links.py",
+      "A CI workflow",
+      "Two links in the specification"
+    ],
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "python3 tools/check_links.py names each relative Markdown link whose file does not exist, with file and line, and then ends with an error"
+      },
+      {
+        "id": "AC2",
+        "text": "It does the same for a link to a heading that does not exist"
+      },
+      {
+        "id": "AC3",
+        "text": "The two plain mentions of normative-language.md in spec/1.0/core-concepts.md are links, and the check passes on the whole repository"
+      },
+      {
+        "id": "AC4",
+        "text": "GitHub runs the check and its tests on every pull request"
+      }
+    ],
+    "approach": "Written by Astra, a resident of the Polis axioma.wuji, in a workspace without network, and taken from there as a patch",
+    "dependencies": {
+      "none": true
+    },
+    "tools_and_permissions": [
+      "python3",
+      "git"
+    ],
+    "risks": [
+      {
+        "risk": "Markdown that the tool reads wrongly hides a broken link or reports a good one",
+        "mitigation": "Tests for code, comments, escapes, encoded paths and duplicate headings"
+      }
+    ]
   },
   "spp": {
     "risk": null,
     "raised_risk": null,
-    "steps": null,
-    "planned_files": null,
+    "steps": [
+      {
+        "id": "S1",
+        "action": "Write the checker and its tests",
+        "serves": [
+          "AC1",
+          "AC2"
+        ]
+      },
+      {
+        "id": "S2",
+        "action": "Turn the two mentions into links and run the check",
+        "serves": [
+          "AC3"
+        ]
+      },
+      {
+        "id": "S3",
+        "action": "Add the workflow",
+        "serves": [
+          "AC4"
+        ]
+      }
+    ],
+    "planned_files": [
+      "tools/",
+      "spec/1.0/core-concepts.md",
+      ".github/workflows/ci.yml"
+    ],
     "workers": null,
     "progress": null,
     "changed_files": null,
     "departures": null
   },
   "vpp": {
-    "checks": null,
-    "review_questions": null,
-    "left_out": null,
+    "checks": [
+      {
+        "id": "tests",
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-v",
+          "-s",
+          "tools"
+        ],
+        "proves": "Missing files and headings are named with file and line, and good links and code are not",
+        "covers": [
+          "AC1",
+          "AC2"
+        ],
+        "perspective": "correctness",
+        "expect": "test_missing_headings"
+      },
+      {
+        "id": "links",
+        "command": [
+          "python3",
+          "tools/check_links.py"
+        ],
+        "proves": "The whole repository passes",
+        "covers": [
+          "AC3"
+        ],
+        "perspective": "correctness"
+      },
+      {
+        "id": "mentions",
+        "command": [
+          "sh",
+          "-c",
+          "test $(grep -c '\\[`normative-language.md`\\](normative-language.md)' spec/1.0/core-concepts.md) = 2"
+        ],
+        "proves": "Both mentions are links",
+        "covers": [
+          "AC3"
+        ],
+        "perspective": "policy"
+      },
+      {
+        "id": "workflow",
+        "command": [
+          "sh",
+          "-c",
+          "grep -q '^  pull_request:$' .github/workflows/ci.yml && grep -q 'unittest discover -s tools' .github/workflows/ci.yml && grep -q 'python3 tools/check_links.py' .github/workflows/ci.yml"
+        ],
+        "proves": "The workflow runs both on pull requests",
+        "covers": [
+          "AC4"
+        ],
+        "perspective": "policy"
+      }
+    ],
+    "review_questions": [
+      {
+        "perspective": "security",
+        "question": "Can the workflow or the tool do more than read this repository, also on a pull request from a fork?"
+      },
+      {
+        "perspective": "adversarial",
+        "question": "Which Markdown that GitHub shows as a link does the tool miss, and which good link does it report?"
+      }
+    ],
+    "left_out": [
+      {
+        "what": "All of CommonMark",
+        "why_safe": "The tool says which part it covers"
+      }
+    ],
     "results": null
   },
   "srp": {
