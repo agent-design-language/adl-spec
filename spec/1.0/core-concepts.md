@@ -76,7 +76,7 @@ Tools may represent:
 - database or file operations,
 - or other runtimes (tool-as-adapter).
 
-Tools define **input and output contracts**. A runtime **MUST** enforce these contracts at the tool boundary (see output pipeline ordering in `normative-language.md`).
+Tools define **input and output contracts**. A runtime **MUST** enforce these contracts at the tool boundary (see output pipeline ordering in [`normative-language.md`](normative-language.md)).
 
 ### Agent
 
@@ -182,7 +182,7 @@ While runtimes may differ internally, the observable pipeline is expected to fol
 7. **Commit outputs to state** and continue the workflow.
 8. **Record trace** and produce session artifacts.
 
-The invariants around determinism and ordering are defined in `normative-language.md`.
+The invariants around determinism and ordering are defined in [`normative-language.md`](normative-language.md).
 
 ## State model (ADL 1.0)
 
