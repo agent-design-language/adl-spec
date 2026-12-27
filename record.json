@@ -372,10 +372,79 @@
   },
   "sor": {
     "summary": "A tool names broken links in the specification, and GitHub runs it on every pull request",
-    "acceptance_results": null,
-    "delivery": null,
-    "actual_cost": null,
-    "decisions_asked": null,
+    "acceptance_results": [
+      {
+        "criterion": "AC1",
+        "met": true,
+        "proof": "Passed: tests, and four reviews"
+      },
+      {
+        "criterion": "AC2",
+        "met": true,
+        "proof": "Passed: tests, and four reviews"
+      },
+      {
+        "criterion": "AC3",
+        "met": true,
+        "proof": "Passed: links, mentions, and four reviews"
+      },
+      {
+        "criterion": "AC4",
+        "met": true,
+        "proof": "Passed: workflow, and four reviews"
+      }
+    ],
+    "delivery": {
+      "pull_request": "https://github.com/agent-design-language/adl-spec/pull/2",
+      "merge_commit": "e314c00707843f45c36d7ffa9a7ea3ee0b2f112e",
+      "ci": "passed",
+      "issue_state": "closed"
+    },
+    "actual_cost": {
+      "elapsed_seconds": 22991,
+      "active_seconds": {
+        "unknown": "Agents do not report it yet"
+      },
+      "work_tokens": 46944,
+      "review_tokens": {
+        "unknown": "CSDLC_REVIEW_TOKENS was not set. The tokens of a reviewer are not known"
+      },
+      "ci_wait_seconds": 0,
+      "commands": 7,
+      "failures": 0,
+      "phases": [
+        {
+          "phase": "writing",
+          "seconds": 22682,
+          "work_tokens": {
+            "unknown": "The log of this conversation was not found"
+          }
+        },
+        {
+          "phase": "reviews",
+          "seconds": 124,
+          "work_tokens": {
+            "unknown": "The log of this conversation was not found"
+          }
+        },
+        {
+          "phase": "delivery",
+          "seconds": 185,
+          "work_tokens": {
+            "unknown": "The log of this conversation was not found"
+          }
+        }
+      ],
+      "forecasts": {
+        "unknown": "`start` showed none here between the plan and the first check"
+      }
+    },
+    "decisions_asked": [
+      {
+        "about": "Whether to publish the change, and whether to merge it",
+        "waited_seconds": 22680
+      }
+    ],
     "follow_ups": [
       "Issue 3: Minor findings of #1"
     ],
