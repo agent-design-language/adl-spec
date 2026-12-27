@@ -26,13 +26,13 @@
         "source": "Issue 1"
       },
       {
-        "text": "The owner approves every push and the merge",
-        "source": "The owner's plan for this pilot, 2026-12-25"
+        "text": "The owner approved publishing this version. Each later push and the merge need a yes of the owner's own",
+        "source": "The owner's answer of 2026-12-27"
       }
     ],
-    "decisions_for_person": [
-      "Whether to publish the change, and whether to merge it"
-    ]
+    "decisions_for_person": {
+      "none": true
+    }
   },
   "stp": {
     "deliverables": [
@@ -59,7 +59,7 @@
         "text": "GitHub runs the check and its tests on every pull request"
       }
     ],
-    "approach": "Written by Astra, a resident of the Polis axioma.wuji, in a workspace without network, and taken from there as a patch",
+    "approach": "Written by Astra, a resident agent of a Polis, in a workspace without network, and taken from there as a patch",
     "dependencies": {
       "none": true
     },
@@ -98,6 +98,14 @@
         "action": "Add the workflow",
         "serves": [
           "AC4"
+        ]
+      },
+      {
+        "id": "S4",
+        "action": "Fix what a first reading found: lists, links over two lines, linked images, brackets, footnotes, HTML anchors, files that are not UTF-8",
+        "serves": [
+          "AC1",
+          "AC2"
         ]
       }
     ],
