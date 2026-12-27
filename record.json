@@ -125,14 +125,37 @@
         "model": "gpt-6.3-astra"
       }
     ],
-    "progress": null,
+    "progress": [
+      {
+        "step": "S1",
+        "status": "done",
+        "note": "17 tests"
+      },
+      {
+        "step": "S2",
+        "status": "done",
+        "note": "The whole repository passes"
+      },
+      {
+        "step": "S3",
+        "status": "done",
+        "note": "Runs on pull requests and on main"
+      },
+      {
+        "step": "S4",
+        "status": "done",
+        "note": "In a second commit, with ten tests that fail with the first one"
+      }
+    ],
     "changed_files": [
       ".github/workflows/ci.yml",
       "spec/1.0/core-concepts.md",
       "tools/check_links.py",
       "tools/test_check_links.py"
     ],
-    "departures": null
+    "departures": {
+      "none": true
+    }
   },
   "vpp": {
     "checks": [
