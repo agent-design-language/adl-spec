@@ -87,6 +87,66 @@ class LinkTests(unittest.TestCase):
             self.write(f'{directory}/note.md', '[x](absent.md)')
         self.check()
 
+    def test_nested_list(self):
+        self.write('a.md', '- top\n    - [nested](gone.md)')
+        self.check('a.md:2: gone.md: missing file')
+
+    def test_list_paragraph(self):
+        self.write('a.md', '1. item\n\n    [more](gone.md)')
+        self.check('a.md:3: gone.md: missing file')
+
+    def test_multiline_links(self):
+        self.write('a.md', '[two\nlines](one) and [more](\n  two\n)\n[not\n\na link](three)')
+        self.check('a.md:1: one: missing file', 'a.md:2: two: missing file')
+
+    def test_badge(self):
+        self.write('a.md', '[![status](image.svg)](build.md)')
+        self.check('a.md:1: build.md: missing file', 'a.md:1: image.svg: missing file')
+
+    def test_balanced_label(self):
+        self.write('a.md', r'[a [b] c](gone) [escaped \] here](also)')
+        self.check('a.md:1: gone: missing file', 'a.md:1: also: missing file')
+
+    def test_footnote(self):
+        self.write('a.md', '[^1]: This is a note with [a link](gone).')
+        self.check('a.md:1: gone: missing file')
+
+    def test_html_anchors(self):
+        self.write('a.md', '''<a id="custom"></a> <A NAME='old'></A>
+[here](#custom) ` <a id="fake"> ` <!-- <a name="hidden"> -->
+''')
+        self.write('b.md', '[there](a.md#old) [bad](a.md#fake) [bad](a.md#hidden)')
+        self.check('b.md:1: a.md#fake: missing heading',
+                   'b.md:1: a.md#hidden: missing heading')
+
+    def test_invalid_utf8(self):
+        (self.root / 'a.md').write_bytes(b'\xff')
+        self.write('b.md', '[x](gone)')
+        self.check('a.md: invalid UTF-8', 'b.md:1: gone: missing file')
+
+    def test_list_code_and_comments(self):
+        self.write('a.md', '''- top
+    - child
+
+          [code](a)
+
+      ~~~
+      [code](b)
+      ~~~
+      `span
+      [code](c)` <!--
+      [hidden](d) --> [real](e)
+- ```
+  [code](f)
+  ```
+- [real](g)
+''')
+        self.check('a.md:11: e: missing file', 'a.md:15: g: missing file')
+
+    def test_indentation_without_blank(self):
+        self.write('a.md', 'text\n    [continued](gone)\n\n    [code](ignored)')
+        self.check('a.md:2: gone: missing file')
+
 
 if __name__ == '__main__':
     unittest.main()
