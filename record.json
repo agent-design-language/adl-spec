@@ -265,13 +265,110 @@
     ]
   },
   "srp": {
-    "commit": null,
-    "verdicts": null,
-    "reviewers": null,
-    "findings": null,
+    "commit": "4d272fd2d38843ae258d8b85d0bc6300bbba575c",
+    "verdicts": [
+      {
+        "perspective": "correctness",
+        "outcome": "pass",
+        "evidence": "Read the whole change. In the copy, all 17 tests passed and the checker exited 0 on the whole repository; both mentions in core-concepts.md are links. GitHub REST shows the check-links job succeeded on this commit for the pull_request event; the workflow has no path or branch filter for pull requests. Ran the checker on about 85 small documents (lists, fences, comments, tables, quotes, setext, CRLF, badges, code spans, duplicate headings, anchors): ordinary broken file and heading links were named with the right file and line and exit code 1. The deviations found are under remaining_risk; no link or heading now in the repository uses these forms.",
+        "not_checked": "Did not compare slugs or parsing with GitHub's live renderer; expectations come from knowledge of CommonMark and GitHub's rules. Did not test other Python versions than 3.13, Windows or macOS, very large inputs, or that a failing check blocks a merge."
+      },
+      {
+        "perspective": "security",
+        "outcome": "pass",
+        "evidence": "Read the whole diff (ci.yml, check_links.py, its tests, core-concepts.md). The workflow triggers on pull_request and pushes to main, not pull_request_target or workflow_run, sets permissions to contents: read only, and names no secrets; its one action is actions/checkout@v4. The tool imports only the standard library, opens only non-symlink .md files found by os.walk (which does not follow directory links), and has no network, subprocess or write calls. In a temporary folder, links through a file symlink and a directory symlink to outside the root, a ../ path and a %2F absolute path were all reported as missing file, so outside content was not read. The repository is public and the check-links run on this commit succeeded (REST check-runs). The copy stayed clean.",
+        "not_checked": "Repository and organization Actions settings (the proxy refused that API), so whether fork runs need approval is unknown. The CI run log. Did not run the unit tests, which already passed, and did not measure regex run time on hostile input. Did not audit the code of actions/checkout."
+      },
+      {
+        "perspective": "adversarial",
+        "outcome": "pass",
+        "evidence": "The checker exits 0 on the repository, its 17 tests pass, and the check-links run on GitHub succeeded for this commit. I ran about 75 small Markdown samples through the checker, and compared its links and heading counts with markdown-it-py (CommonMark plus tables) for every .md file: all 10 link and image destinations and all heading counts agree. Tables, block quotes, nested lists, badges, comments and fences mostly work. The differences are in remaining_risk; none occurs in the repository today.",
+        "not_checked": "How github.com itself renders the samples: anchor expectations come from its known slug rules, not from an observed page. Security of the workflow, performance on hostile input, other platforms and Python versions, .markdown files, and the wording of the specification."
+      },
+      {
+        "perspective": "policy",
+        "outcome": "pass",
+        "evidence": "Read the full diff (4 files), both commit messages and authors, CONTRIBUTING.md, README.md, CHANGELOG.md, the public PR 2 body, issue 1 and the cards on csdlc-cards/1. In my copy, python3 tools/check_links.py exited 0 and the 17 tests passed. GitHub check-links on this commit: completed, success (REST API; gh pr checks is refused here). The diff in the specification only turns the two mentions into links. The workflow runs both commands on every pull_request with contents: read and uses no secrets. The checker and its tests use only the standard library. I saw no secret in the diff or the cards. The copy was left clean.",
+        "not_checked": "Edge cases of the Markdown parsing (left to the other perspectives). Whether the published commits match Astra's patch byte for byte. The wording and time of the owner's approval beyond what the brief and the cards say. When each branch was pushed. The repository's Actions and branch protection settings."
+      }
+    ],
+    "reviewers": [
+      {
+        "perspective": "correctness",
+        "reviewer": "opus-correctness",
+        "model": "claude-opus-5-6",
+        "seconds": 72,
+        "tokens": {
+          "unknown": "The log of this conversation was not found"
+        },
+        "tool_seconds": {
+          "unknown": "The log of this conversation was not found"
+        }
+      },
+      {
+        "perspective": "security",
+        "reviewer": "sonnet-security",
+        "model": "claude-sonnet-5-6",
+        "seconds": 33,
+        "tokens": {
+          "unknown": "The log of this conversation was not found"
+        },
+        "tool_seconds": {
+          "unknown": "The log of this conversation was not found"
+        }
+      },
+      {
+        "perspective": "adversarial",
+        "reviewer": "opus-adversarial",
+        "model": "claude-opus-5-6",
+        "seconds": 81,
+        "tokens": {
+          "unknown": "The log of this conversation was not found"
+        },
+        "tool_seconds": {
+          "unknown": "The log of this conversation was not found"
+        }
+      },
+      {
+        "perspective": "policy",
+        "reviewer": "sonnet-policy",
+        "model": "claude-sonnet-5-6",
+        "seconds": 39,
+        "tokens": {
+          "unknown": "The log of this conversation was not found"
+        },
+        "tool_seconds": {
+          "unknown": "The log of this conversation was not found"
+        }
+      }
+    ],
+    "findings": {
+      "none": true
+    },
     "resolutions": null,
-    "disagreements": null,
-    "remaining_risk": null
+    "disagreements": {
+      "none": true
+    },
+    "remaining_risk": [
+      "Missed broken links: a title with escaped quotes, [x](gone \"a \\\"b\\\" c\"), makes the checker skip the link. The limits at the top of the file do not name this.",
+      "Missed broken links: a definition whose destination is on the next line or that is in a block quote, destinations with nested parentheses, root-relative links such as /gone.md, and everything after an unclosed <!-- in prose. Some of these are covered by the documented limits.",
+      "A fragment on a link to a directory, such as ./#no, is not checked against that directory's README.",
+      "False alarms on heading links: underscore emphasis (# _Foo_ bar), code with angle brackets (# Use `<T>` here), text between < and >, a setext heading over several lines, a reference link in a heading, a file that starts with a BOM, and #top. The slugs are documented as approximate.",
+      "False alarm: a backslash escape other than for parentheses in a destination, such as go\\_ne.md, is not removed.",
+      "actions/checkout keeps the job token in the checkout's Git config by default, and the next steps run code from the pull request. The token is limited to contents: read on a public repository, so it gives nothing beyond reading; persist-credentials: false would be cheap hardening, above all if permissions are ever widened.",
+      "actions/checkout is pinned to the moving tag v4, not a commit SHA.",
+      "A pull request can change the tool, the tests or the workflow and so make its own check pass, or run any code on the temporary runner. This is normal for pull_request CI; a green check does not replace review of changes under tools/ and .github/.",
+      "Link text and file names from a pull request are printed unescaped to the job log, so the runner may read them as log commands such as ##[warning] (seen printed by the tool; the runner's handling was not tested). This gives a pull request author no more than running their own code already does.",
+      "Missed without notice, tools/check_links.py:199: links that start with a single slash, such as [x](/gone.md) or [x](/a.md#nope), are skipped like external ones. GitHub resolves them from the repository root. The docstring does not mention this; it is the first gap to close.",
+      "Missed: a literal '<!--' in the middle of a sentence without '-->' hides every later link in the file, although CommonMark shows it as text (lines 86-101). An inline code span that breaks across lines before '<!--' does the same.",
+      "Missed: reference definitions with the destination on the next line or inside a block quote; titles with an escaped quote; a link between two lone backticks in different table rows; doubly nested parentheses and HTML href/src (the last two are documented).",
+      "Wrongly reported: headings with angle brackets in code, such as '# The `--out <dir>` flag' with #the---out-dir-flag, because slug() removes <...> inside code too (line 143). This is plausible in a specification and would fail a good pull request.",
+      "Wrongly reported: headings with underscore emphasis (# _Draft_ rules), headings inside block quotes, setext headings over several lines, and HTML <h2> headings. The docstring calls slugs and block quotes approximate.",
+      "Wrongly reported: a backslash before punctuation other than parentheses in a destination, such as a\\_b.md (line 203); #top; line fragments on Markdown files such as a.md?plain=1#L3; and link text inside raw HTML blocks such as <pre>.",
+      "The owner's approval, as recorded in the cards, covers publishing this version only: any further push, including a fix after these reviews and possibly the pushes of the cards branch that csdlc makes, and the merge each need the owner's own yes.",
+      "The repository is public, and the PR 2 body shows the requester's first name, their GitHub login and a link to a private project thread. It is not part of the diff; the author may want to check that the owner is content with it.",
+      "tools/check_links.py:189 skips any folder named .polis, which the module docstring does not say; a Markdown file committed under such a folder would not be checked."
+    ]
   },
   "sor": {
     "summary": null,
