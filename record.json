@@ -75,7 +75,11 @@
     ]
   },
   "spp": {
-    "risk": null,
+    "risk": {
+      "level": "high",
+      "kind_of_work": "other",
+      "reason": "tools/ is not a kind of file with a lower level"
+    },
     "raised_risk": null,
     "steps": [
       {
@@ -114,9 +118,20 @@
       "spec/1.0/core-concepts.md",
       ".github/workflows/ci.yml"
     ],
-    "workers": null,
+    "workers": [
+      {
+        "part": "Implementation",
+        "agent": "Astra Axioma",
+        "model": "gpt-6.3-astra"
+      }
+    ],
     "progress": null,
-    "changed_files": null,
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      "spec/1.0/core-concepts.md",
+      "tools/check_links.py",
+      "tools/test_check_links.py"
+    ],
     "departures": null
   },
   "vpp": {
@@ -195,7 +210,36 @@
         "why_safe": "The tool says which part it covers"
       }
     ],
-    "results": null
+    "results": [
+      {
+        "check": "tests",
+        "commit": "4d272fd2d38843ae258d8b85d0bc6300bbba575c",
+        "outcome": "passed",
+        "seconds": 0,
+        "evidence": "exit status: 0, and the output has the expected text"
+      },
+      {
+        "check": "links",
+        "commit": "4d272fd2d38843ae258d8b85d0bc6300bbba575c",
+        "outcome": "passed",
+        "seconds": 0,
+        "evidence": "exit status: 0"
+      },
+      {
+        "check": "mentions",
+        "commit": "4d272fd2d38843ae258d8b85d0bc6300bbba575c",
+        "outcome": "passed",
+        "seconds": 0,
+        "evidence": "exit status: 0"
+      },
+      {
+        "check": "workflow",
+        "commit": "4d272fd2d38843ae258d8b85d0bc6300bbba575c",
+        "outcome": "passed",
+        "seconds": 0,
+        "evidence": "exit status: 0"
+      }
+    ]
   },
   "srp": {
     "commit": null,
