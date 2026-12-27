@@ -371,12 +371,14 @@
     ]
   },
   "sor": {
-    "summary": null,
+    "summary": "A tool names broken links in the specification, and GitHub runs it on every pull request",
     "acceptance_results": null,
     "delivery": null,
     "actual_cost": null,
     "decisions_asked": null,
-    "follow_ups": null,
-    "lesson": null
+    "follow_ups": [
+      "Issue 3: Minor findings of #1"
+    ],
+    "lesson": "Trying the first version with harder Markdown before the reviews found eight faults. After they were fixed, one round of reviews was enough"
   }
 }
